@@ -386,14 +386,18 @@ img{display:block;max-width:100%}
 .trackmap .tm-dash{animation:tmdash 2.4s linear infinite}
 @keyframes tmdash{to{stroke-dashoffset:-48}}
 .nextgp{overflow:hidden}
-.nxmap{position:absolute;right:-18px;top:-14px;width:150px;opacity:.5;pointer-events:none}
+.nxtrack{display:flex;align-items:center;gap:14px;margin:14px 0 2px;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.06)}
+.nxtrack .trackmap{flex:1 1 auto;min-width:0;max-height:120px}
+.nxtinfo{flex:0 0 auto;max-width:38%;font-size:12px;line-height:1.35;opacity:.85;text-align:right}
+.nxtinfo b{font-size:13px}
+@media (max-width:420px){.nxtrack{flex-direction:column;gap:6px}.nxtrack .trackmap{width:100%}.nxtinfo{max-width:none;text-align:center}}
 .nxq{margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.14)}
 .nxq3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .nxqd{display:flex;align-items:center;gap:6px;font-size:13px;min-width:0}
 .nxqd b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nxqd>div:last-child{min-width:0}
 .trackcard{padding:14px;background:radial-gradient(90% 80% at 50% 40%,#2a2f3a,#14161c)}
-.trackcard .trackmap{max-width:420px;margin:0 auto}
+.trackcard .trackmap{max-width:560px;max-height:340px;margin:0 auto}
 .nxq3{grid-template-columns:1fr;gap:6px}
 .nxqd{justify-content:flex-start}
 .nxqd>div:last-child{display:flex;flex:1;justify-content:space-between;align-items:baseline;gap:8px}

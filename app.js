@@ -228,9 +228,9 @@ function home() {
 
   ${nextRace ? `<div class="sec-h"><h2>Prossimo GP</h2><button data-open="track:${nextRace.round}">Dettagli</button></div>
   <div class="card pad tap nextgp" data-open="track:${nextRace.round}" style="color:#fff;background:linear-gradient(135deg,#1b1d24,#3a0d0c 120%)">
-    <div class="nxmap">${trackMap(nextRace.circuitId, 'nx')}</div>
     <div class="row" style="position:relative"><div class="flag">${gpFlag(nextRace)}</div><div class="grow"><div class="rnd" style="color:rgba(255,255,255,.7)">Round ${nextRace.round} · ${esc(nextRace.locality)}</div><div style="font-weight:800;font-size:21px">${gpName(nextRace)}</div>
     <div class="small" style="opacity:.8">Gara: ${fmtDate(target, {weekday:'long', day:'numeric', month:'long', hour:'2-digit', minute:'2-digit'})} (ora italiana)</div></div></div>
+    ${CIRC[nextRace.circuitId] ? `<div class="nxtrack">${trackMap(nextRace.circuitId, 'nx')}<div class="nxtinfo">${esc(nextRace.circuit)}<br><b>${nextRace.turns} curve · ${km(nextRace.len)} km${nextRace.laps ? ' · ' + nextRace.laps + ' giri' : ''}</b></div></div>` : ''}
     ${countdownHTML('cdHome')}
     <div id="nextQuali"></div>
   </div>
@@ -565,14 +565,20 @@ const CIRC = window.CIRCUITS || {};
 function trackMap(cid, uid) {
   const c = CIRC[cid]; if (!c) return '';
   const id = 'tp-' + uid + '-' + cid;
-  return `<svg class="trackmap" viewBox="-6 -6 112 112" role="img" aria-label="Tracciato ${esc(c.name)}">
+  /* sempre in orizzontale: se la pista è più alta che larga la ruoto di 90° e ritaglio il riquadro sul tracciato */
+  const p = c.d.replace(/^M|Z$/g, '').split('L').map(s => s.trim().split(/\s+/).map(Number));
+  const xs = p.map(q => q[0]), ys = p.map(q => q[1]);
+  let x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), g0 = '', g1 = '';
+  if (y1 - y0 > x1 - x0) { g0 = '<g transform="rotate(-90 50 50)">'; g1 = '</g>'; [x0, x1, y0, y1] = [y0, y1, 100 - x1, 100 - x0]; }
+  const m = 5, vb = `${(x0 - m).toFixed(2)} ${(y0 - m).toFixed(2)} ${(x1 - x0 + 2 * m).toFixed(2)} ${(y1 - y0 + 2 * m).toFixed(2)}`;
+  return `<svg class="trackmap" viewBox="${vb}" role="img" aria-label="Tracciato ${esc(c.name)}">${g0}
     <path id="${id}" d="${c.d}" fill="none" stroke="rgba(0,0,0,.35)" stroke-width="6.5" stroke-linejoin="round" transform="translate(.8 1.2)"/>
     <path d="${c.d}" fill="none" stroke="#3a3d45" stroke-width="5" stroke-linejoin="round"/>
     <path d="${c.d}" fill="none" stroke="#f5f5f7" stroke-width="1.6" stroke-linejoin="round"/>
     <path d="${c.d}" fill="none" stroke="#E10600" stroke-width="1.6" stroke-linejoin="round" stroke-dasharray="1.6 3.2" class="tm-dash"/>
     <circle r="2.6" fill="#E10600" stroke="#fff" stroke-width="1"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#${id}"/></animateMotion></circle>
     <g transform="translate(${c.d.slice(1).split('L')[0].split(' ').map(Number).join(' ')})"><rect x="-2.6" y="-2.6" width="5.2" height="5.2" fill="#fff"/><rect x="-2.6" y="-2.6" width="2.6" height="2.6" fill="#111"/><rect x="0" y="0" width="2.6" height="2.6" fill="#111"/></g>
-  </svg>`;
+  ${g1}</svg>`;
 }
 /* qualifiche del prossimo GP: lette dal vivo dall'API Jolpica appena disponibili */
 const LIVEQ = {};
