@@ -436,3 +436,42 @@ a.li.news{text-decoration:none;color:inherit;align-items:flex-start}
 .prd{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px;border-radius:14px;background:var(--card);font-size:11px;font-weight:800;border:2px solid transparent}
 .prd.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--card))}
 .btn[disabled]{opacity:.45}
+
+/* ---------- stagione 2027 ---------- */
+.yseg{margin:10px 0 16px}
+.y27hero{color:#fff;background:radial-gradient(120% 140% at 100% 0%,#5a0b09 0%,transparent 55%),linear-gradient(135deg,#14161c,#2a0f0e 130%);position:relative;overflow:hidden}
+.y27days{position:absolute;right:18px;top:16px;text-align:center;line-height:1}
+.y27days b{display:block;font-size:34px;font-weight:800;letter-spacing:-.02em}
+.y27days span{font-size:11px;font-weight:600;opacity:.7;text-transform:uppercase;letter-spacing:.06em}
+.y27hero .rnd,.y27hero>div:nth-child(2){padding-right:84px}
+.y27flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:12px;font-size:19px}
+.y27flags span{animation:y27f .6s cubic-bezier(.3,.8,.3,1) both}
+@keyframes y27f{from{opacity:0;transform:translateY(6px) scale(.7)}}
+.y27map{width:62px;flex:none;background:#1b1d24;border-radius:10px;padding:4px}
+.y27map .trackmap circle{display:none}
+
+/* banner di fine stagione */
+.sbanner{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px}
+.sb-dim{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);opacity:0;transition:opacity .4s}
+.sb-card{position:relative;width:100%;max-width:400px;border-radius:30px;padding:26px 22px 20px;color:#fff;text-align:center;overflow:hidden;
+  background:radial-gradient(120% 90% at 50% 0%,#7a0e0b 0%,transparent 60%),linear-gradient(160deg,#1a1c22,#0d0e12);box-shadow:0 30px 80px rgba(0,0,0,.5);
+  opacity:0;transform:translateY(40px) scale(.94);transition:opacity .4s,transform .55s cubic-bezier(.2,.9,.25,1.15)}
+.sbanner.open .sb-dim{opacity:1}
+.sbanner.open .sb-card{opacity:1;transform:none}
+.sb-flag{font-size:52px;line-height:1;animation:sbwave 2.4s ease-in-out infinite;transform-origin:20% 90%;display:inline-block}
+@keyframes sbwave{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(10deg)}}
+.sb-k{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);margin-top:10px}
+.sb-card h2{margin:4px 0 8px;font-size:28px;font-weight:800;letter-spacing:-.02em}
+.sb-card p{margin:0 0 16px;font-size:15px;line-height:1.45;opacity:.9}
+.sb-next{display:flex;align-items:center;gap:12px;text-align:left;background:rgba(255,255,255,.08);border:.5px solid rgba(255,255,255,.14);border-radius:18px;padding:12px 14px;margin-bottom:16px}
+.sb-next>div:first-child{flex:1}
+.sb-next .sb-k{margin:0}
+.sb-days{text-align:center;line-height:1}
+.sb-days b{display:block;font-size:30px;font-weight:800}
+.sb-days span{font-size:11px;opacity:.7;text-transform:uppercase}
+.sb-card .btn{position:relative}
+.sb-card>*:not(.confetti){position:relative}
+.sb-card .confetti i{opacity:.55}
+.y27new{color:var(--accent)}
+.y27map{width:64px;height:42px;display:flex;align-items:center;justify-content:center}
+.y27map .trackmap{width:100%;height:100%}

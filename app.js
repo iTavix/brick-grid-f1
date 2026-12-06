@@ -22,8 +22,30 @@ const GP = {
   monza:["GP d'Italia","🇮🇹","Italia"], madring:["GP di Spagna","🇪🇸","Spagna"], baku:["GP dell'Azerbaigian","🇦🇿","Azerbaigian"],
   sepang:["GP del Bahrain a Sepang","🇲🇾","Malesia"], marina_bay:["GP di Singapore","🇸🇬","Singapore"], americas:["GP degli Stati Uniti","🇺🇸","Stati Uniti"],
   rodriguez:["GP di Città del Messico","🇲🇽","Messico"], interlagos:["GP del Brasile","🇧🇷","Brasile"], vegas:["GP di Las Vegas","🇺🇸","Stati Uniti"],
-  losail:["GP del Qatar","🇶🇦","Qatar"], yas_marina:["GP di Abu Dhabi","🇦🇪","Emirati Arabi Uniti"]
+  losail:["GP del Qatar","🇶🇦","Qatar"], yas_marina:["GP di Abu Dhabi","🇦🇪","Emirati Arabi Uniti"],
+  bahrain:["GP del Bahrain","🇧🇭","Bahrain"], jeddah:["GP dell'Arabia Saudita","🇸🇦","Arabia Saudita"], portimao:["GP del Portogallo","🇵🇹","Portogallo"],
+  istanbul:["GP di Turchia","🇹🇷","Turchia"]
 };
+/* calendario 2027 (formula1.com, pubblicato il 16/9/2026): [circuito, inizio weekend, giorno gara, sprint, città, nome pista] */
+const CAL27 = [
+  ['bahrain','2027-03-12','2027-03-14',1,'Sakhir','Bahrain International Circuit'], ['jeddah','2027-03-19','2027-03-21',0,'Gedda','Jeddah Corniche Circuit'],
+  ['albert_park','2027-04-02','2027-04-04',1,'Melbourne','Albert Park'], ['suzuka','2027-04-09','2027-04-11',1,'Suzuka','Suzuka Circuit'],
+  ['shanghai','2027-04-16','2027-04-18',0,'Shanghai','Shanghai International Circuit'], ['miami','2027-04-30','2027-05-02',0,'Miami','Miami International Autodrome'],
+  ['villeneuve','2027-05-21','2027-05-23',1,'Montréal','Circuit Gilles Villeneuve'], ['monaco','2027-06-04','2027-06-06',1,'Monte Carlo','Circuit de Monaco'],
+  ['portimao','2027-06-18','2027-06-20',0,'Portimão','Autódromo Internacional do Algarve'], ['silverstone','2027-07-02','2027-07-04',1,'Silverstone','Silverstone Circuit'],
+  ['red_bull_ring','2027-07-09','2027-07-11',0,'Spielberg','Red Bull Ring'], ['spa','2027-07-23','2027-07-25',0,'Spa','Circuit de Spa-Francorchamps'],
+  ['hungaroring','2027-07-30','2027-08-01',0,'Budapest','Hungaroring'], ['monza','2027-09-03','2027-09-05',1,'Monza','Autodromo Nazionale Monza'],
+  ['madring','2027-09-10','2027-09-12',0,'Madrid','Madring'], ['baku','2027-09-24','2027-09-26',0,'Baku','Baku City Circuit'],
+  ['istanbul','2027-10-01','2027-10-03',0,'Istanbul','Istanbul Park'], ['marina_bay','2027-10-08','2027-10-10',0,'Singapore','Marina Bay Street Circuit'],
+  ['americas','2027-10-22','2027-10-24',0,'Austin','Circuit of the Americas'], ['rodriguez','2027-10-29','2027-10-31',0,'Città del Messico','Autódromo Hermanos Rodríguez'],
+  ['interlagos','2027-11-05','2027-11-07',1,'San Paolo','Interlagos'], ['vegas','2027-11-18','2027-11-20',0,'Las Vegas','Las Vegas Strip Circuit'],
+  ['losail','2027-12-03','2027-12-05',1,'Lusail','Lusail International Circuit'], ['yas_marina','2027-12-10','2027-12-12',1,'Abu Dhabi','Yas Marina Circuit']
+].map(([cid, from, race, sprint, city, circuit], i) => ({round: i + 1, cid, from, race, sprint: !!sprint, city, circuit}));
+const TEST27 = ['2027-02-24', '2027-02-27'];
+const d27 = s => new Date(s + 'T12:00:00Z');
+const range27 = r => { const a = d27(r.from), b = d27(r.race), sm = a.getUTCMonth() === b.getUTCMonth();
+  return sm ? `${a.getUTCDate()}–${fmtDate(b, {day:'numeric', month:'short'})}` : `${fmtDate(a, {day:'numeric', month:'short'})} – ${fmtDate(b, {day:'numeric', month:'short'})}`; };
+const daysTo = s => Math.max(0, Math.ceil((d27(s) - Date.now()) / 864e5));
 const NAT = {British:'🇬🇧',Italian:'🇮🇹',Monegasque:'🇲🇨',Dutch:'🇳🇱',Australian:'🇦🇺',French:'🇫🇷',Spanish:'🇪🇸',German:'🇩🇪',Canadian:'🇨🇦',Thai:'🇹🇭',
   'New Zealander':'🇳🇿',Argentine:'🇦🇷',Argentinian:'🇦🇷',Brazilian:'🇧🇷',Finnish:'🇫🇮',Mexican:'🇲🇽',Japanese:'🇯🇵',American:'🇺🇸',Danish:'🇩🇰',Swedish:'🇸🇪',Chinese:'🇨🇳'};
 const SESS = {FirstPractice:'Prove libere 1',SecondPractice:'Prove libere 2',ThirdPractice:'Prove libere 3',SprintQualifying:'Qualifiche Sprint',Sprint:'Sprint',Qualifying:'Qualifiche',Race:'Gara'};
@@ -154,7 +176,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
   sh.addEventListener('touchmove', e => { if (y0 === null) return; const dy = e.touches[0].clientY - y0; if (dy > 0) { sh.style.transition = 'none'; sh.style.transform = `translateY(${dy}px)`; } }, {passive: true});
   sh.addEventListener('touchend', e => { if (y0 === null) return; const dy = e.changedTouches[0].clientY - y0; sh.style.transition = ''; sh.style.transform = ''; if (dy > 120) closeSheet(); y0 = null; });
 })();
-function open(k, v) { ({driver: driverSheet, team: teamSheet, race: raceSheet, track: trackSheet, pron: pronSheet})[k]?.(v); }
+function open(k, v) { ({driver: driverSheet, team: teamSheet, race: raceSheet, track: trackSheet, pron: pronSheet, cal27: cal27Sheet})[k]?.(v); }
 
 /* ---------- componenti ---------- */
 function podiumHTML(r) {
@@ -239,6 +261,14 @@ function home() {
   ${API ? `<div class="sec-h"><h2>Pronostici</h2><button data-open="pron:${nextRace.round}">Classifica</button></div>
   <div class="card pad tap pronhome" data-open="pron:${nextRace.round}" id="pronHome">${pronHomeHTML(nextRace)}</div>` : ''}` : ''}
 
+  <div class="sec-h"><h2>Stagione 2027</h2><button id="y27go">Calendario</button></div>
+  <button class="card pad tap y27hero y27home" id="y27card" style="width:100%;text-align:left">
+    <div class="rnd" style="color:rgba(255,255,255,.7)">${CAL27.length} Gran Premi · ${CAL27.filter(r => r.sprint).length} Sprint · si parte il ${fmtDate(d27(CAL27[0].race), {day:'numeric', month:'long'})}</div>
+    <div style="font-weight:800;font-size:20px;margin-top:2px">${gpFlag({circuitId: CAL27[0].cid})} ${GP[CAL27[0].cid][0]} apre la stagione</div>
+    <div class="y27flags">${CAL27.map((r, i) => `<span style="animation-delay:${(i * .04).toFixed(2)}s">${gpFlag({circuitId: r.cid})}</span>`).join('')}</div>
+    <div class="y27days"><b class="num">${daysTo(CAL27[0].race)}</b><span>giorni al via</span></div>
+  </button>
+
   <div class="sec-h"><h2>News F1</h2><button id="newsAll">Tutte</button></div>
   <div class="list" id="newsHome">${newsList(newsItems().slice(0, 5))}</div>
 
@@ -256,6 +286,7 @@ function home() {
   if (target) runCountdown('cdHome', target);
   if (nextRace) liveQuali(nextRace).then(q => { const el = $('#nextQuali'); if (el && q && q.length) el.innerHTML = qualiTop3(q); });
   $('#newsAll').onclick = newsSheet;
+  $('#y27go').onclick = $('#y27card').onclick = () => { raceYear = 2027; go('races'); };
   if (API && nextRace) loadMe().then(() => { const h = $('#pronHome'); if (h) h.innerHTML = pronHomeHTML(nextRace); });
   liveNews().then(ok => { const el = $('#newsHome'); if (ok && el) el.innerHTML = newsList(newsItems().slice(0, 5)); });
   // carosello 3D delle 11 squadre, in ordine di classifica costruttori (gira da solo: pausa + scatto)
@@ -373,13 +404,80 @@ function standings() {
 }
 
 /* ---------- GARE ---------- */
+let raceYear = 2026;
 function races() {
+  if (raceYear === 2027) return races27();
   setView(`<div class="ltitle"><div><p>${F.races.length} Gran Premi · ${F.races.filter(r => r.sessions.Sprint).length} weekend Sprint</p><h1>Gare</h1></div></div>
+  ${yearSeg()}
   <div class="list">${F.races.map((r, i) => { const w = r.results[0];
     return `<button class="li rcard stag" style="--i:${i}" data-open="${w ? 'race' : 'track'}:${r.round}"><div class="flag">${gpFlag(r)}</div>
     <div class="grow"><div class="rnd">R${r.round} · ${fmtDate(when(r.date, r.time), {day:'numeric', month:'short'})}${r.sessions.Sprint ? ' · Sprint' : ''}</div>
     <div class="ellip" style="font-weight:700">${gpName(r)}</div><div class="small muted ellip">${w ? '🏆 ' + esc(D[w.d].first + ' ' + D[w.d].last) + (r.dotd ? ' · ⭐ ' + esc(D[r.dotd].last) : '') : esc(r.circuit)}</div></div>
     ${w ? `<div class="wf">${F.figs.includes(D[w.d].code) ? `<img src="assets/fig_${D[w.d].code}.webp" alt="" loading="lazy">` : figFor(w.d)}</div>` : `<span class="chip ${r === nextRace ? 'next' : ''}">${r === nextRace ? 'Prossima' : 'In programma'}</span>`}</button>`; }).join('')}</div>`, 'Gare');
+  bindYearSeg();
+}
+function yearSeg() { return `<div class="seg yseg" id="yseg"><span class="knob"></span><button data-y="2026">Stagione 2026</button><button data-y="2027">Calendario 2027</button></div>`; }
+function bindYearSeg() { const seg = $('#yseg'); if (!seg) return; const knob = seg.querySelector('.knob'), bs = [...seg.querySelectorAll('button')];
+  const place = () => { const b = bs.find(x => +x.dataset.y === raceYear); knob.style.width = b.offsetWidth + 'px'; knob.style.transform = `translateX(${b.offsetLeft - 2}px)`; };
+  place(); setTimeout(place, 60);
+  bs.forEach(b => b.onclick = () => { if (+b.dataset.y === raceYear) return; raceYear = +b.dataset.y; place(); setTimeout(() => { races(); requestAnimationFrame(() => view.classList.add('in')); }, 220); }); }
+function races27() {
+  const first = CAL27[0], nd = daysTo(first.race);
+  setView(`<div class="ltitle"><div><p>${CAL27.length} Gran Premi · ${CAL27.filter(r => r.sprint).length} weekend Sprint</p><h1>Gare 2027</h1></div></div>
+  ${yearSeg()}
+  <div class="card pad y27hero">
+    <div class="rnd" style="color:rgba(255,255,255,.7)">Si riparte da Sakhir</div>
+    <div style="font-weight:800;font-size:22px;margin-top:2px">${gpFlag({circuitId: first.cid})} ${GP[first.cid][0]}</div>
+    <div style="font-weight:600;font-size:16px;opacity:.9">${fmtDate(d27(first.race), {weekday:'long', day:'numeric', month:'long'})}</div>
+    <div class="small" style="opacity:.8;margin-top:4px">Test pre-stagione in Bahrain dal ${fmtDate(d27(TEST27[0]), {day:'numeric'})} al ${fmtDate(d27(TEST27[1]), {day:'numeric', month:'long'})}</div>
+    <div class="y27days"><b class="num">${nd}</b><span>giorni al via</span></div>
+  </div>
+  <div class="sec-h"><h2>Calendario</h2><span class="small muted">orari non ancora ufficiali</span></div>
+  <div class="list">${CAL27.map((r, i) => { const n = !CIRC[r.cid] ? '' : `<div class="y27map">${trackMap(r.cid, 'c27' + i)}</div>`;
+    return `<button class="li rcard stag" style="--i:${i}" data-open="cal27:${r.round}"><div class="flag">${gpFlag({circuitId: r.cid})}</div>
+    <div class="grow"><div class="rnd">R${r.round} · ${range27(r)}${r.sprint ? ' · Sprint' : ''}${CAL27_NEW.has(r.cid) ? ' · <span class="y27new">Novità</span>' : ''}</div>
+    <div class="ellip" style="font-weight:700">${GP[r.cid][0]}</div><div class="small muted ellip">${esc(r.circuit)} · ${esc(r.city)}</div></div>
+    ${n}</button>`; }).join('')}</div>
+  <p class="foot">Calendario 2027 approvato dal Consiglio Mondiale FIA e pubblicato da formula1.com il 16 settembre 2026. Date dei weekend; gli orari delle sessioni saranno pubblicati più avanti.</p>`, 'Gare 2027');
+  bindYearSeg();
+}
+const CAL27_NEW = new Set(CAL27.map(r => r.cid).filter(c => !F.races.some(r => r.circuitId === c)));
+function cal27Sheet(round) {
+  const r = CAL27.find(x => x.round == round); if (!r) return;
+  const prev = F.races.find(x => x.circuitId === r.cid), w = prev && prev.results[0];
+  openSheet(`<div class="row"><div class="flag" style="font-size:40px;width:54px">${gpFlag({circuitId: r.cid})}</div><div class="grow"><div class="rnd">Round ${r.round} · 2027${r.sprint ? ' · Sprint' : ''}</div><h2 style="margin:2px 0 0;font-size:26px">${GP[r.cid][0]}</h2><div class="muted">${esc(r.circuit)} · ${esc(r.city)}</div></div></div>
+    ${CIRC[r.cid] ? `<div class="card pad" style="margin-top:16px;background:#1b1d24">${trackMap(r.cid, 's27')}</div>` : ''}
+    <div class="list" style="margin-top:16px">
+      <div class="li"><div class="grow">Weekend</div><b>${fmtDate(d27(r.from), {day:'numeric', month:'long'})} – ${fmtDate(d27(r.race), {day:'numeric', month:'long'})}</b></div>
+      <div class="li"><div class="grow">Gara</div><b>${fmtDate(d27(r.race), {weekday:'long', day:'numeric', month:'long'})}</b></div>
+      <div class="li"><div class="grow">Formato</div><b>${r.sprint ? 'Weekend Sprint' : 'Weekend classico'}</b></div>
+      <div class="li"><div class="grow">Mancano</div><b>${daysTo(r.race)} giorni</b></div>
+      ${prev ? `<div class="li"><div class="grow">Nel 2026</div><b>${w ? '🏆 ' + esc(D[w.d].first + ' ' + D[w.d].last) : 'in programma'}</b></div>` : `<div class="li"><div class="grow">Nel 2026</div><b>non in calendario · torna nel 2027</b></div>`}
+    </div>
+    ${prev ? `<p style="margin-top:14px"><button class="btn sec" data-open="${w ? 'race' : 'track'}:${prev.round}" style="width:100%">Com'è andata nel 2026</button></p>` : ''}
+    <p class="small muted" style="margin-top:10px">Orari delle sessioni non ancora pubblicati.</p>`);
+}
+/* banner di fine stagione: all'avvio, una volta per apertura dell'app */
+function seasonBanner() {
+  if (sessionStorage.getItem('bg_banner27')) return; sessionStorage.setItem('bg_banner27', '1');
+  const first = CAL27[0], champ = CHAMP && D[CHAMP.id], cteam = CCHAMP && teamName(CCHAMP.id);
+  const el = document.createElement('div'); el.className = 'sbanner'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Buona fine di campionato');
+  el.innerHTML = `<div class="sb-dim"></div><div class="sb-card">
+    <div class="confetti">${Array.from({length: 22}, (_, i) => `<i style="left:${(i * 41) % 100}%;animation-delay:-${(i * .47) % 4}s;background:${['#F2C45A', '#fff', '#E10600', '#00D7B6'][i % 4]}"></i>`).join('')}</div>
+    <div class="sb-flag">🏁</div>
+    <div class="sb-k">Stagione 2026 · ultimo atto</div>
+    <h2>Buona fine di campionato!</h2>
+    <p>Grazie per aver vissuto con Brick Grid i ${F.races.length} Gran Premi del 2026${champ ? `: complimenti a <b>${esc(champ.first)} ${esc(champ.last)}</b>, campione del mondo${cteam ? `, e a <b>${esc(cteam)}</b> tra i costruttori` : ''}` : ''}. 🏆</p>
+    <div class="sb-next"><div><div class="sb-k" style="color:rgba(255,255,255,.65)">Ci rivediamo nel 2027</div><b>${gpFlag({circuitId: first.cid})} ${GP[first.cid][0]}</b><div class="small" style="opacity:.75">${fmtDate(d27(first.race), {weekday:'long', day:'numeric', month:'long'})} · test dal ${fmtDate(d27(TEST27[0]), {day:'numeric', month:'long'})}</div></div><div class="sb-days"><b class="num">${daysTo(first.race)}</b><span>giorni</span></div></div>
+    <button class="btn" id="sbCal" style="width:100%">Scopri il calendario 2027</button>
+    <button class="btn sec" id="sbClose" style="width:100%;margin-top:8px;background:rgba(255,255,255,.14);color:#fff">Continua</button>
+  </div>`;
+  document.body.appendChild(el); document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('open')));
+  const close = () => { el.classList.remove('open'); document.body.style.overflow = ''; setTimeout(() => el.remove(), 450); };
+  el.querySelector('.sb-dim').onclick = close; $('#sbClose').onclick = close;
+  $('#sbCal').onclick = () => { close(); raceYear = 2027; go('races'); };
+  addEventListener('keydown', function k(e) { if (e.key === 'Escape') { close(); removeEventListener('keydown', k); } });
 }
 function resTable(list, kind) {
   if (!list.length) return '<p class="muted">Nessun dato per questa sessione.</p>';
@@ -822,4 +920,5 @@ function me() {
 /* ---------- avvio ---------- */
 const start = (location.hash || '#home').slice(1);
 go(['home', 'standings', 'races', 'tracks', 'me'].includes(start) ? start : 'home');
+seasonBanner();
 })();
